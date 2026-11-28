@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1d3a">
+  <title>Тайный Санта 🎅</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lobster&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <ul class="lights" aria-hidden="true">
+    <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+    <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+    <li></li><li></li><li></li><li></li>
+  </ul>
+
+  <main class="page">
+    <header>
+      <div class="hat">🎅</div>
+      <h1>Тайный Санта</h1>
+    </header>
+
+    <!-- ===== Сцена: ёлка и хоровод ===== -->
+    <section class="stage" id="stage">
+      <div class="moon" aria-hidden="true"></div>
+      <canvas id="scene" role="img" aria-label="Пять девочек водят хоровод вокруг новогодней ёлки"></canvas>
+    </section>
+    <p class="hint stage-hint">Нажми на девочек 👆 — они поздороваются</p>
+
+    <button id="start" class="spin-btn start-btn" type="button" aria-controls="game" aria-expanded="false">Начать ✨</button>
+
+    <div class="game" id="game" hidden>
+      <!-- Шаг 1: письмо Тайному Санте -->
+      <form class="letter-form" id="profile" novalidate>
+        <h2 class="section-title">Напиши письмо Санте 💌</h2>
+        <div class="paper">
+          <div class="stamp" aria-hidden="true">🎄<small>СЕВЕРНЫЙ<br>ПОЛЮС</small></div>
+          <p class="script greet">Дорогой<br>Тайный Санта!</p>
+          <label class="script" for="wish">В этом году я мечтаю о…</label>
+          <textarea id="wish" class="script" rows="4" maxlength="500" placeholder="тёплых носочках, свечах или книге…"></textarea>
+          <div class="sign">
+            <label class="script" for="me">С любовью,</label>
+            <select id="me" class="script">
+              <option value="">выбери имя</option>
+            </select>
+          </div>
+        </div>
+        <p class="note">Это письмо получит твой Тайный Санта 🤫<br>Уже отправляла? Выбери имя, а письмо оставь пустым.</p>
+        <button class="spin-btn" id="enter" type="submit">Отправить письмо ✉️</button>
+        <p class="error" id="formError" role="alert"></p>
+      </form>
+
+      <!-- Шаг 2: колесо -->
+      <section id="play" hidden>
+        <h2 class="section-title">Кому дарить подарок? 🎁</h2>
+        <div class="wheel-wrap">
+          <div class="halo" aria-hidden="true"></div>
+          <div class="disc"><canvas id="wheel" width="600" height="600"></canvas></div>
+          <div class="shine" aria-hidden="true"></div>
+          <canvas id="rim" width="600" height="600" aria-hidden="true"></canvas>
+          <svg class="pointer" viewBox="0 0 60 84" aria-hidden="true">
+            <defs>
+              <linearGradient id="ptrGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff6c4"/>
+                <stop offset=".5" stop-color="#eab93a"/>
+                <stop offset="1" stop-color="#8f620b"/>
+              </linearGradient>
+            </defs>
+            <path d="M30 81 L9 36 A24 24 0 1 1 51 36 Z" fill="url(#ptrGold)" stroke="#5c3d04" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="30" cy="25" r="12" fill="#c91f35" stroke="#fff3bd" stroke-width="3"/>
+            <circle cx="26" cy="21" r="3.5" fill="#fff" opacity=".8"/>
+          </svg>
+          <button class="hub" id="hub" type="button" aria-label="Крутить колесо">🎁</button>
+        </div>
+        <button id="spin" class="spin-btn" type="button">Крутить колесо!</button>
+        <p class="hint" id="hint" role="status"></p>
+      </section>
+
+      <!-- Шаг 3: результат (виден и при повторном входе) -->
+      <section class="result" id="result" hidden>
+        <p class="result-top">Ты даришь подарок для…</p>
+        <h2 class="result-name" id="myName">—</h2>
+        <div class="paper unfold">
+          <div class="stamp" aria-hidden="true">🎁<small>ТАЙНАЯ<br>ПОЧТА</small></div>
+          <p class="script greet">Дорогой<br>Тайный Санта!</p>
+          <p class="script letter-text" id="myWish"></p>
+          <p class="script signed">С любовью, <span id="mySign"></span></p>
+        </div>
+        <button class="spin-btn small" id="refresh" type="button">Проверить письмо 🔄</button>
+        <p class="error" id="resultError" role="alert"></p>
+        <p class="note">Чтобы вернуться сюда, открой ту же ссылку на этом же телефоне, в том же браузере.</p>
+      </section>
+    </div>
+  </main>
+
+  <button id="music" class="music-btn" type="button" aria-pressed="false">
+    <span class="music-ico">🔕</span>
+    <span class="music-txt">Включить музыку</span>
+  </button>
+
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="card" role="dialog" aria-labelledby="resTitle">
+      <div class="card-emoji">🎄</div>
+      <p class="card-top" id="resTitle">Ты даришь подарок для…</p>
+      <h2 id="resName">—</h2>
+      <p class="wish-box" id="resWish"></p>
+      <p class="card-bottom">Тссс… это тайна! 🤫</p>
+      <button id="close" class="spin-btn small">Ура!</button>
+    </div>
+  </div>
+
+  <!-- Анимация: письмо складывается, прячется в конверт и улетает -->
+  <div class="mail" id="mail" aria-hidden="true">
+    <div class="mail-box" id="mailBox">
+      <div class="env-back"></div>
+      <div class="env-flap" id="envFlap"></div>
+      <div class="mail-letter" id="mailLetter">
+        <b>Дорогой Тайный Санта!</b>
+        <span id="mailText"></span>
+      </div>
+      <div class="env-front"></div>
+      <div class="seal" id="seal">🎄</div>
+    </div>
+    <p class="mail-caption" id="mailCaption">Запечатываем письмо…</p>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="music.js"></script>
+  <script src="script.js"></script>
+  <script src="scene.js"></script>
+</body>
+</html>
